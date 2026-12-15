@@ -47,7 +47,7 @@ je = jenv
 disp(je.Home)
 ```
 
-As general information (not used by Matlab-stdlib), non-factory Java classes can be used in
+As general information (not used by this project), non-factory Java classes can be used in
 [Matlab](https://www.mathworks.com/help/matlab/matlab_external/static-path-of-java-class-path.html).
 
 ## Configure Matlab JVM

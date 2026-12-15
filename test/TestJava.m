@@ -16,7 +16,7 @@ end
 
 function test_java_api(tc)
 v = stdlib.java.api();
-tc.assertGreaterThanOrEqual(v, 1.8, 'Java Specification Version >= 1.8 is required for Matlab-stdlib')
+tc.assertGreaterThanOrEqual(v, 1.8, 'Java Specification Version >= 1.8 is required for stdlib')
 end
 
 
