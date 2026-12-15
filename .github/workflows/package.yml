@@ -18,16 +18,12 @@ jobs:
   package:
     runs-on: ubuntu-latest
 
-    strategy:
-      matrix:
-        release: [R2026a]
-
     steps:
     - name: Install MATLAB
       timeout-minutes: 5
       uses: matlab-actions/setup-matlab@v3
       with:
-        release: ${{ matrix.release }}
+        release: latest
         cache: true
 
     - uses: actions/checkout@v7

@@ -28,10 +28,6 @@ jobs:
 
   deploy:
 
-    strategy:
-      matrix:
-        release: ["R2026a"]
-
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -45,9 +41,10 @@ jobs:
         uses: actions/configure-pages@v6
 
       - name: Install MATLAB
+        timeout-minutes: 5
         uses: matlab-actions/setup-matlab@v3
         with:
-          release: ${{ matrix.release }}
+          release: latest
           cache: true
 
       - name: Run Matlab buildtool
