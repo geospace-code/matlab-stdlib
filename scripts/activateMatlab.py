@@ -20,17 +20,15 @@ import logging
 import platform
 import xml.etree.ElementTree as ET
 
-try:
-    import winreg
-except ModuleNotFoundError:
-    winreg = None  # type: ignore[assignment]
-
 
 def _registry_search(release: str) -> Path | None:
+
+    import winreg
+
     try:
         # must use "\" as path separator in Windows registry
-        matlab_path = winreg.QueryValue(  # type: ignore[attr-defined]
-            winreg.HKEY_LOCAL_MACHINE,  # type: ignore[attr-defined]
+        matlab_path = winreg.QueryValue(
+            winreg.HKEY_LOCAL_MACHINE,
             rf"SOFTWARE\MathWorks\{release}\MATLAB",
         )
 
@@ -42,22 +40,28 @@ def _registry_search(release: str) -> Path | None:
         return None
 
 
-def _windows_search(release: str) -> Path | None:
+def _windows_search(release: str | None) -> Path | None:
     """Look at Windows registry, Program Files, Path for Matlab installation."""
 
-    if winreg is not None:
-        if (p := _registry_search(release)) is not None and p.is_dir():
-            logging.info(f"Using Matlab from registry: {p}")
-            return p
+    if release and (p := _registry_search(release)) and p.is_dir():
+        logging.info(f"Using Matlab from registry: {p}")
+        return p
 
-    if (r := os.environ.get("ProgramFiles")) is not None:
-        if (p := Path(r) / "MATLAB" / release / "bin/win64").is_dir():
-            logging.info(f"Using Matlab from ProgramFiles: {p}")
-            return p
+    if r := os.environ.get("ProgramFiles"):
+        matlab_root = Path(r) / "MATLAB"
+        if release is not None:
+            candidates = [matlab_root / release]
+        else:
+            candidates = sorted(matlab_root.glob("R*"), reverse=True)
+
+        for candidate in candidates:
+            if (p := candidate / "bin/win64").is_dir():
+                logging.info(f"Using Matlab from ProgramFiles: {p}")
+                return p
 
     tail = "win64"
 
-    if (r := shutil.which("matlab")) is not None:
+    if r := shutil.which("matlab"):
         if (p := Path(r).resolve().parent / tail).is_dir():
             logging.info(f"Using Matlab from PATH: {p}")
             return p
@@ -65,7 +69,7 @@ def _windows_search(release: str) -> Path | None:
     return None
 
 
-def _macos_search(release: str) -> Path | None:
+def _macos_search(release: str | None) -> Path | None:
     """Search for Matlab in common macOS application directories."""
 
     arch = platform.machine()
@@ -79,10 +83,15 @@ def _macos_search(release: str) -> Path | None:
 
     roots = ["~/Applications", "/Applications"]
     for root in roots:
-        if (
-            p := Path(root).expanduser() / f"MATLAB_{release}.app" / "bin" / tail
-        ).is_dir():
-            return p
+        root_path = Path(root).expanduser()
+        if release is not None:
+            candidates = [root_path / f"MATLAB_{release}.app"]
+        else:
+            candidates = sorted(root_path.glob("MATLAB_*.app"), reverse=True)
+
+        for candidate in candidates:
+            if (p := candidate / "bin" / tail).is_dir():
+                return p
 
     if (r := shutil.which("matlab")) is not None:
         if (p := Path(r).resolve().parent / tail).is_dir():
@@ -92,7 +101,7 @@ def _macos_search(release: str) -> Path | None:
     return None
 
 
-def _linux_search(release: str) -> Path | None:
+def _linux_search() -> Path | None:
 
     tail = "glnxa64"
 
@@ -104,7 +113,7 @@ def _linux_search(release: str) -> Path | None:
     return None
 
 
-def read_release(release: str, matlab_binpath: Path) -> str | None:
+def read_release(matlab_binpath: Path, release: str | None = None) -> str | None:
     """
     Read the Matlab release with VersionInfo.xml
     """
@@ -132,12 +141,12 @@ def read_release(release: str, matlab_binpath: Path) -> str | None:
             return None
         release_name = release_element.text.strip()
 
-        if release_name.startswith(release):
-            logging.info(f"Found valid Matlab release {release_name} in {xml_path}")
+        if release is None or release_name.startswith(release):
+            logging.info(f"Found MATLAB {release_name} in {xml_path}")
             return release_name
         else:
             logging.warning(
-                f"Matlab release {release_name} does not match requested {release}."
+                f"MATLAB {release_name} does not match requested {release}."
             )
             return None
     except ET.ParseError as e:
@@ -145,7 +154,7 @@ def read_release(release: str, matlab_binpath: Path) -> str | None:
         return None
 
 
-def find_matlab_exe(release: str, name: str) -> str | None:
+def find_matlab_exe(name: str, release: str | None = None) -> str | None:
     """
     Fallback to PATH if the platform-specific search fails.
     Linux doesn't have a platform-specific search.
@@ -159,7 +168,7 @@ def find_matlab_exe(release: str, name: str) -> str | None:
         case "darwin":
             mr = _macos_search(release)
         case _:
-            mr = _linux_search(release)
+            mr = _linux_search()
 
     if mr is not None and name in {"mexext", "matlab", "matlab_jenv"}:
         mr = mr.parent
@@ -174,8 +183,9 @@ if __name__ == "__main__":
         description="Find the MathWorksProductAuthorizer executable."
     )
     parser.add_argument(
-        "release",
-        help="Specify the MATLAB version to search for (e.g., R2023a)",
+        "-r",
+        "--release",
+        help="Specify the MATLAB version to search for (e.g., R2027a)",
     )
     parser.add_argument(
         "-n",
@@ -191,14 +201,19 @@ if __name__ == "__main__":
     if args.verbose:
         logging.basicConfig(level=logging.DEBUG)
 
-    exe = find_matlab_exe(args.release, args.name)
-    if exe is None:
-        raise SystemExit(f"Could not find {args.name} for release {args.release}.")
+    if (exe := find_matlab_exe(args.name, args.release)) and (
+        release := read_release(Path(exe).parent, args.release)
+    ):
+        print(f"MATLAB {release} '{args.name}' executable found:")
+        print(exe)
+        raise SystemExit()
 
-    if (release := read_release(args.release, Path(exe).parent)) is None:
+    if exe is None:
         raise SystemExit(
-            f"Matlab release {args.release} was not found under {Path(exe).parent}."
+            f"Could not find {args.name} for release {args.release or 'any release'}."
         )
 
-    print(f"Matlab {release} '{args.name}' executable found:")
-    print(exe)
+    raise SystemExit(
+        f"Matlab release {args.release or 'any release'} was not found under "
+        f"{Path(exe).parent}."
+    )

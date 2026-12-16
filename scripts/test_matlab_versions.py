@@ -30,7 +30,7 @@ def test_matlab_version(version):
         f"module is-avail matlab/{version}", shell=True, capture_output=True, text=True
     )
     if ret.returncode != 0:
-        pytest.skip(f"MATLAB version {version} not available {ret.stderr}")
+        pytest.skip(f"MATLAB version {version} not available: {ret.stderr}")
 
     lcmd = f"module load matlab/{version} && "
 
