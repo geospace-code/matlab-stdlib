@@ -53,7 +53,7 @@ for p = fpath
   if endsWith(p, ["/", filesep])
     e = p.append(cmd);
   else
-    e = p.append('/', cmd);
+    e = p.append(filesep, cmd);
   end
   if isfile(e) && stdlib.is_exe(e)
     if find_all

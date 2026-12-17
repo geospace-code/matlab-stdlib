@@ -1,5 +1,7 @@
 %% SET_PERMISSIONS set path permissions
 %
+% requires MATLAB >= R2025a
+%
 %%% Inputs
 % * file
 % * readable   (false remove read permission, true add read permission, empty no change)

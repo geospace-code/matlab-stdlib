@@ -1,8 +1,15 @@
-classdef (TestTags = {'impure'}) TestWhich < WorkingClassDir
+classdef (TestTags = {'impure'}) TestWhich < StdlibPath
 
 properties (TestParameter)
 mexe = {[matlabroot '/bin/matlab'], ...
         fullfile(matlabroot, 'bin/matlab')}
+backend = {'legacy', 'native'}
+end
+
+methods(TestMethodSetup)
+function test_dirs(tc)
+tc.applyFixture(matlab.unittest.fixtures.WorkingFolderFixture());
+end
 end
 
 
@@ -58,6 +65,37 @@ paths(end+1) = fullfile(matlabroot, 'bin');
 tc.verifyNotEmpty(stdlib.which('matlab', paths), "Matlab not found by which()")
 end
 
+
+function test_which_symlink(tc, backend)
+
+binDir = fullfile(pwd(), "bin");
+mkdir(binDir)
+
+target = fullfile(matlabroot, "bin", "matlab");
+if ispc()
+  target = target + ".exe";
+end
+tc.assertThat(target, matlab.unittest.constraints.IsFile)
+
+lname = "linked-exe";
+cname = "linked-chain";
+link = fullfile(binDir, lname);
+chain = fullfile(binDir, cname);
+if ispc()
+  link = link + ".exe";
+  chain = chain + ".exe";
+end
+tc.assertTrue(stdlib.create_symlink(target, link))
+tc.assertTrue(stdlib.create_symlink(link, chain))
+
+tc.verifyTrue(stdlib.is_exe(link, backend))
+tc.verifyTrue(stdlib.is_exe(chain, backend))
+tc.verifyEqual(stdlib.which(lname, binDir), link)
+tc.verifyEqual(stdlib.which(lname, [binDir, binDir], true), [link, link])
+tc.verifyEqual(stdlib.which(chain), chain)
+
+end
+
 end
 
 
@@ -69,6 +107,32 @@ tc.applyFixture(fx)
 
 tc.verifyEmpty(stdlib.which('matlab'), "Matlab found by which() given empty path")
 tc.verifyNotEmpty(stdlib.which('matlab', [matlabroot, '/bin']))
+end
+end
+
+
+methods(Test, TestTags={'R2025a'})
+
+function test_which_nonexe_symlink(tc)
+tc.assumeFalse(ispc() || isMATLABReleaseOlderThan('R2025a'))
+
+
+binDir = fullfile(pwd(), "bin");
+mkdir(binDir)
+
+nonexe = fullfile(binDir, 'non-executable');
+fid = fopen(nonexe, 'w');
+tc.assertGreaterThan(fid, 0)
+fclose(fid);
+
+p = filePermissions(nonexe);
+setPermissions(p, 'Executable', false)
+nonexeLink = fullfile(binDir, 'linked-non-executable');
+createSymbolicLink(nonexeLink, nonexe)
+
+tc.verifyFalse(stdlib.is_exe(nonexeLink))
+tc.verifyEmpty(stdlib.which("linked-non-executable", binDir))
+
 end
 end
 

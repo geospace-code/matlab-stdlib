@@ -1,5 +1,10 @@
-%% DOTNET.READ_SYMLINK resolve the symbolic links of a filepath
+%% DOTNET.READ_SYMLINK get next link of a symbolic link chain
 % .NET >= 6 required
+%
+% error if path is not a symlink
+% if symlink chain, returns next link in chain.
+%
+% https://learn.microsoft.com/en-us/dotnet/api/system.io.filesysteminfo.resolvelinktarget
 
 function r = read_symlink(file)
 

@@ -3,12 +3,15 @@
 %
 %%% inputs
 % * file: path to check
+% * backend: native or legacy
 %%% Outputs
 % * y: true if path is a file and has executable permissions
+% * backend: backend used
 
-function y = is_exe(file)
+function [y, backend] = is_exe(file, backend)
 arguments
   file {mustBeFile,mustBeTextScalar}
+  backend (1,1) string = nativeOrLegacy()
 end
 
 y = false;
@@ -17,19 +20,36 @@ if ispc() && ~has_windows_executable_suffix(file)
   return
 end
 
-if isMATLABReleaseOlderThan('R2025a')
-  a = file_attributes(file);
-  y = a.UserExecute || a.GroupExecute || a.OtherExecute;
-else
-  a = filePermissions(file);
-  if a.Type == matlab.io.FileSystemEntryType.File
-    if ispc()
-      y = a.Readable;
-    else
-      y = a.UserExecute || a.GroupExecute || a.OtherExecute;
+switch backend
+  case 'legacy'
+    a = file_attributes(file);
+    y = a.UserExecute || a.GroupExecute || a.OtherExecute;
+  case 'native'
+    a = filePermissions(file);
+    while a.Type == matlab.io.FileSystemEntryType.SymbolicLink
+      [~, target] = isSymbolicLink(a.AbsolutePath);
+      a = filePermissions(target);
     end
-  end
+    if a.Type == matlab.io.FileSystemEntryType.File
+      if ispc()
+        y = a.Readable;
+      else
+        y = a.UserExecute || a.GroupExecute || a.OtherExecute;
+      end
+    end
+  otherwise
+    error('Unknown backend %s', backend)
+end
 
+end
+
+
+function b = nativeOrLegacy()
+
+if isMATLABReleaseOlderThan('R2025a')
+  b = 'legacy';
+else
+  b = 'native';
 end
 
 end
