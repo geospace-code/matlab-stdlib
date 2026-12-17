@@ -1,0 +1,13 @@
+name = "stdlib"
+
+[[package]]
+id = "fd5ea185-e475-4416-af11-1c26cb6212b2"
+package-root = "."
+display-name = "stdlib for MATLAB"
+release-compatibility = ">=R2021a"
+
+[project]
+summary = "A stdlib for MATLAB"
+
+[project.labels.Classification]
+Test = ["**/test"]

@@ -11,13 +11,13 @@ These system, filesystem, and HDF5 / HDF4 / NetCDF functions are used by numerou
 
 The self-tests can be run from the top matlab-stdlib/ directory.
 
-Matlab R2022b and newer:
+MATLAB `>= R2022b`:
 
 ```matlab
 buildtool test
 ```
 
-Matlab R2021a and newer:
+MATLAB `< R2022b`:
 
 ```matlab
 test_main

@@ -1,0 +1,10 @@
+{
+    "formatting": {
+        "indentation": "2 spaces",
+        "functionIndentation": "all",
+        "maxConsecutiveBlankLines": 2,
+        "trailingWhitespace": "removed",
+        "lineEndings": "lf",
+        "endOfFileNewline": "newline"
+    }
+}
