@@ -11,11 +11,17 @@ runs:
     if: ${{ matrix.release >= 'R2024b' || matrix.release == 'latest-including-prerelease' }}
     uses: matlab-actions/run-build@v3
     with:
-      tasks: test:java_exe test:exe
+      tasks: test:exe
+
+  - name: Java Exe Tests (>= R2024b)
+    if: ${{ matrix.release >= 'R2024b' || matrix.release == 'latest-including-prerelease' }}
+    uses: matlab-actions/run-build@v3
+    with:
+      tasks: test:java_exe
 
   - name: Exe Tests (R2023b..R2024a)
     if: ${{ matrix.release >= 'R2023b' && matrix.release < 'R2024b' }}
     uses: matlab-actions/run-build@v3
     with:
-      tasks: test_java_exe test_exe
+      tasks: test_exe
       startup-options: -logfile ${{ matrix.release }}-${{ runner.os }}-test-exe.log
