@@ -38,7 +38,7 @@ debug = true;
 tc.assertEqual(s, 0, "status non-zero")
 tc.verifyGreaterThan(strlength(m), 0, "empty directory not expected")
 
-[s, mc, ec] = tc.runFcn(c, 'cwd', matlabroot, 'echo', debug);
+[s, mc, ec] = tc.runFcn(c, cwd=matlabroot, echo=debug);
 tc.assertEqual(s, 0, "status non-zero")
 
 tc.verifyEqual(strlength(e), 0, e)
@@ -50,8 +50,8 @@ end
 
 end
 
-methods(Test, TestTags={'exe'})
 
+methods(Test, TestTags={'exe'})
 
 function test_subprocess_env_run(tc)
 
@@ -65,7 +65,7 @@ vals = ["test123", "test321"];
 env = struct(names(1), vals(1), names(2), vals(2));
 
 for i = 1:length(names)
-  [ret, out] = tc.runFcn([exe, names(i)], 'env', env);
+  [ret, out] = tc.runFcn([exe, names(i)], env=env);
   tc.verifyEqual(ret, 0)
   tc.verifySubstring(out, vals(i))
 end
@@ -94,11 +94,11 @@ tc.assertEqual(status, 0, err)
 tc.verifySubstring(msg, "stdout")
 tc.verifySubstring(err, "stderr")
 
-[status, msg] = tc.runFcn(exe, 'stdout', false);
+[status, msg] = tc.runFcn(exe, stdout=false);
 tc.assertEqual(status, 0)
 tc.verifyTrue(stdlib.strempty(msg))
 
-[status, msg] = tc.runFcn(exe, 'stderr', false);
+[status, msg] = tc.runFcn(exe, stderr=false);
 tc.assertEqual(status, 0)
 tc.verifySubstring(msg, 'stdout')
 end
@@ -115,10 +115,10 @@ switch lang_in
   otherwise, tc.assertTrue(false, "Unknown language: " + lang_in)
 end
 
-[status, msg, err] = tc.runFcn(exe, 'stdin', "1 2");
+[status, msg, err] = tc.runFcn(exe, stdin="1 2");
 
 if ispc()
-  tc.assumeNotEqual(status, -1073741515, "GCC DLLs probably not on PATH")
+  tc.assumeNotEqual(status, -1073741515, "MinGW GCC DLLs probably not on PATH")
 end
 
 tc.assertEqual(status, 0, err)
