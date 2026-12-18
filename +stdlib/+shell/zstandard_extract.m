@@ -1,8 +1,4 @@
 %% SHELL.ZSTANDARD_EXTRACT
-%
-% * Windows: winget install Meta.Zstandard
-% * macOS: brew install zstd
-% * Linux: apt install zstd or dnf install zstd
 
 function file = zstandard_extract(archive, out_dir)
 

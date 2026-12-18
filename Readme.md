@@ -44,6 +44,18 @@ While we created
 [Perl examples](./example/+perl/),
 we omitted these from the main library as they are simply a system() call to "perl.exe".
 
+## Zstandard archive extraction
+
+Another first-to-market feature of this stdlib is Zstandard archive extraction support without building MEX code, leveraging external language backends or system shell calls.
+
+The function `stdlib.zstandard_extract` can be used to extract `.zst` archives to a specified output directory. It automatically selects the appropriate backend or falls back to system shell calls if necessary.
+
+If using the shell backend is necessary or desired, "zstd" program must be installed:
+
+* Windows: `winget install --id=Meta.Zstandard -e`
+* macOS: `brew install zstd`
+* Linux: `apt install zstd` or `dnf install zstd`
+
 ## Acknowledgments
 
 Stdlib for MATLAB was partly funded by NASA NNH19ZDA001N-HDEE grant 80NSSC20K0176.
