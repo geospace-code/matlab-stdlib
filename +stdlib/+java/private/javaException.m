@@ -16,8 +16,8 @@ switch e.identifier
       otherwise
         rethrow(e)
     end
-  case 'MATLAB:undefinedVarOrClass'
-    % Java not enabled -nojvm
+  case {'MATLAB:Java:JavaNotFound', 'MATLAB:undefinedVarOrClass'}
+    % Java not enabled -nojvm or not available
   otherwise
     rethrow(e)
 end
