@@ -9,14 +9,17 @@
 
 function g = isinteractive()
 
-if batchStartupOptionUsed()
-  g = false;
+if ~isMATLABReleaseOlderThan('R2026b')
+  g = desktop('inuse');
 else
-  g = matlab.desktop.editor.isEditorAvailable() || ...
-  (isMATLABReleaseOlderThan('R2025a') && usejava('desktop')) || ...
-  stdlib.is_matlab_online() || ...
-  feature('showFigureWindows');
-  % showFigureWindows is true in matlab -batch by default
+  % https://github.com/matlab/matlab-agentic-toolkit/blob/main/skills-catalog/matlab-core/matlab-debug-code/SKILL.md#2-gather-information-via-matlab
+  g = desktop('-inuse');
+
+  % https://www.mathworks.com/help/slrequirements/ug/define-custom-document-interface-for-direct-linking-to-requirements.html#mw_3409aec4-fabf-4257-952b-aeabe41f3b44
+  % matlab.desktop.editor.isEditorAvailable is present in our supported MATLAB versions
+  % g = matlab.desktop.editor.isEditorAvailable();
+
+  % feature('showFigureWindows') is true in matlab -batch by default
 end
 
 end
