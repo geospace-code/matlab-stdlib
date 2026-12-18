@@ -68,6 +68,10 @@ end
 
 function test_which_symlink(tc, backend)
 
+if backend == "native"
+  tc.assumeFalse(isMATLABReleaseOlderThan('R2025a'))
+end
+
 binDir = fullfile(pwd(), "bin");
 mkdir(binDir)
 
@@ -116,7 +120,6 @@ methods(Test, TestTags={'R2025a'})
 function test_which_nonexe_symlink(tc)
 tc.assumeFalse(ispc() || isMATLABReleaseOlderThan('R2025a'))
 
-
 binDir = fullfile(pwd(), "bin");
 mkdir(binDir)
 
@@ -126,7 +129,7 @@ tc.assertGreaterThan(fid, 0)
 fclose(fid);
 
 p = filePermissions(nonexe);
-setPermissions(p, 'Executable', false)
+setPermissions(p, 'UserExecute', false)
 nonexeLink = fullfile(binDir, 'linked-non-executable');
 createSymbolicLink(nonexeLink, nonexe)
 

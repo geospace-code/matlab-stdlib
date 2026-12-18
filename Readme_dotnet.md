@@ -8,6 +8,12 @@ includes:
 * Windows: all supported Matlab releases
 * Linux or macOS: R2024b and newer
 
+Wherever you see the variable `dotnetVersion` put the desired major version e.g. `11` of the installed .NET SDK, found from:
+
+```powershell
+dotnet --list-sdks
+```
+
 ## macOS .NET with Matlab
 
 ```sh
@@ -27,19 +33,12 @@ setenv('HOMEBREW_PREFIX', '/opt/homebrew')
 setenv('DOTNET_ROOT', [getenv('HOMEBREW_PREFIX') '/opt/dotnet/libexec'])
 ```
 
-restart Matlab, then issue the one-time setup command [
+restart Matlab, then issue the one-time setup command
 [dotnetenv](https://www.mathworks.com/help/matlab/ref/dotnetenv.html)
 
 ```matlab
-dotnetenv("core", Version="10")
+dotnetenv("core", Version=dotnetVersion)
 ```
-
-where "10" must match the installed .NET SDK major version from
-
-```sh
-dotnet --list-sdks
-```
-
 
 ## Windows .NET with Matlab
 
@@ -73,11 +72,5 @@ setenv('DOTNET_ROOT', 'C:/Program Files/dotnet/sdk')
 restart Matlab, then issue the one-time setup command
 
 ```matlab
-dotnetenv("core", Version="10")
-```
-
-where "10" must match the installed .NET SDK major version from
-
-```powershell
-dotnet --list-sdks
+dotnetenv("core", Version=dotnetVersion)
 ```

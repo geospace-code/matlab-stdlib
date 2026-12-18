@@ -37,7 +37,7 @@ if isMATLABReleaseOlderThan('R2024b')
   end
 
   plan("test_java_exe") = matlab.buildtool.tasks.TestTask(test_root, Tag="java_exe", Dependencies="exe");
-  plan("test_exe") = matlab.buildtool.tasks.TestTask(test_root, Tag="exe", Dependencies="exe");
+  plan("test_exe") = matlab.buildtool.tasks.TestTask(fullfile(test_root, "TestSubprocess.m"), Dependencies="exe");
 
   plan("test").Dependencies = [plan("test").Dependencies, "test_java_exe", "test_exe"];
 
@@ -62,8 +62,9 @@ end
 
 
 if ~isMATLABReleaseOlderThan('R2024b')
-
-  plan("test:exe") = matlab.buildtool.tasks.TestTask(test_root, Tag="exe", Dependencies="exe");
+  plan("test:exe") = matlab.buildtool.tasks.TestTask(...
+    fullfile(test_root, "TestSubprocess.m"), ...
+    Dependencies="exe");
 
   plan("test:python") = matlab.buildtool.tasks.TestTask(...
     test_root, Description="test Python targets", ...
