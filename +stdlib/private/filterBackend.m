@@ -39,6 +39,21 @@ if any(contains(backend, "python"))
       case 'is_dev_drive'
         pyv = stdlib.python.version();
         no = any(pyv(1:2) < [3, 12]);
+      case 'zstandard_extract'
+        pyv = stdlib.python.version();
+        no = pyv(1) < 3 || (pyv(1) == 3 && pyv(2) < 14);
+        if ~no
+          try
+            py.importlib.import_module('compression.zstd');
+          catch e
+            if strcmp(e.identifier, 'MATLAB:Python:PyException') && ...
+                contains(e.message, ["ImportError", "ModuleNotFoundError"])
+              no = true;
+            else
+              rethrow(e)
+            end
+          end
+        end
     end
   end
 
@@ -59,6 +74,8 @@ if any(contains(backend, "dotnet"))
         no = ~ispc();
       case {'ram_total', 'uptime'}
         no = stdlib.dotnet.api() < 5;
+      case {'zstandard_extract'}
+        no = stdlib.dotnet.api() < 11;
     end
   end
 
@@ -90,6 +107,8 @@ if(any(contains(backend, "shell")))
       no = ispc() && ~stdlib.is_admin();
     case 'get_max_open_files'
       no = ispc();
+    case 'zstandard_extract'
+      no = isempty(stdlib.which('zstd'));
     otherwise
       no = false;
   end

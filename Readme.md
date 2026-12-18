@@ -38,7 +38,7 @@ MATLAB external backends include:
 * [Java](./Readme_java.md): all supported MATLAB releases
 * [Python](./Readme_python.md): all supported MATLAB releases with CPU-arch matching Python.
 * System shell calls: all supported MATLAB releases. As a backup when the platform doesn't have the primary (faster) methods available, the system shell can be called for some functions.
-* [.NET](./Readme_dotnet.md): see the Readme_dotnet.md for details on supported MATLAB releases and .NET SDK versions.
+* [.NET](./Readme_dotnet.md): see the Readme_dotnet.md for details on supported MATLAB releases and .NET Runtime versions.
 
 While we created
 [Perl examples](./example/+perl/),

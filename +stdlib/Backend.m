@@ -16,7 +16,7 @@ namespace = "stdlib"
 end
 
 properties
-backends string = ["native", "legacy", "shell"]
+backends string = ["native", "shell"]
 func
 backend
 end

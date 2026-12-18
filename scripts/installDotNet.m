@@ -1,4 +1,4 @@
-%% INSTALL_DOTNET install the .NET SDK
+%% INSTALL_DOTNET install the .NET Runtime
 % this can be used with dotnetenv() etc.
 % https://www.mathworks.com/help/matlab/ref/dotnetenv.html
 
@@ -11,7 +11,7 @@ root = fileparts(fileparts(mfilename('fullpath')));
 addpath(root)
 
 if ispc()
-  cmd = "winget install Microsoft.DotNet.SDK.11";
+  cmd = "winget install Microsoft.DotNet.DesktopRuntime.11";
 else
 
 if ~strlength(installDir)
