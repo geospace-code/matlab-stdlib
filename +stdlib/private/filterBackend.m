@@ -70,7 +70,9 @@ if any(contains(backend, "dotnet"))
     switch funcName
       case {'create_symlink', 'read_symlink'}
         no = stdlib.dotnet.api() < 6;
-      case {'get_owner', 'get_uid', 'is_admin'}
+      case {'get_owner'}
+        no = ~ispc() || stdlib.dotnet.api() < 5;
+      case {'get_uid', 'is_admin'}
         no = ~ispc();
       case {'ram_total', 'uptime'}
         no = stdlib.dotnet.api() < 5;

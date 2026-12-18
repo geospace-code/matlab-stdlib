@@ -2,19 +2,20 @@
 
 function o = get_owner(file)
 
-% This is not yet possible with .NET on Unix, even with .NET 10.
+% This is not yet possible with .NET on Unix.
 % It would require Pinvoke or external Mono.Unix
 
-ntAccountType = System.Type.GetType('System.Security.Principal.NTAccount');
-
 if isfolder(file)
-  fsec = System.IO.Directory.GetAccessControl(file);
+  info = System.IO.DirectoryInfo(file);
 elseif isfile(file)
-  fsec = System.IO.File.GetAccessControl(file);
+  info = System.IO.FileInfo(file);
 else
   error('Path does not exist: %s', file);
 end
 
+fsec = System.IO.FileSystemAclExtensions.GetAccessControl(info);
+
+ntAccountType = System.Type.GetType('System.Security.Principal.NTAccount, System.Security.Principal.Windows');
 owner = fsec.GetOwner(ntAccountType);
 
 o = char(owner.ToString());
