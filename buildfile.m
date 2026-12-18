@@ -158,7 +158,8 @@ end
 txt = ["%% Standard library of functions for MATLAB", "%"];
 
 repo = gitrepo(pkg_root);
-txt(end+1) = "% Git branch / commit: " +  repo.CurrentBranch.Name + " " + ...
+% not putting branch for GitHub release tag
+txt(end+1) = "% Git commit: " + ...
   repo.LastCommit.ID{1}(1:8) + " " + string(repo.LastCommit.CommitterDate);
 
 txt = [txt, "%", "% <https://github.com/geospace-code/matlab-stdlib GitHub Source Code>", "%", ...
