@@ -8,7 +8,7 @@ for i = 1:length(context.Task.Inputs)
   source_file = '"' + src.paths + '"';
   exe = '"' + exe(1) + '"';
 
-  ext = stdlib.suffix(src.paths);
+  [~, ~, ext] = fileparts(src.paths);
   switch ext
     case ".c", lang = "c";
     case ".cpp", lang = "c++";
