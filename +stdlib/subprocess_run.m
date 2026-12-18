@@ -35,7 +35,7 @@ arguments
 end
 
 % if the path to the executable has spaces and isn't quoted, we need to quote it
-if contains(cmd(1), ' ') && ~startsWith(cmd(1), ['"', "'"])
+if contains(cmd(1), ' ') && ~startsWith(cmd(1), '"' | "'")
   cmd(1) = '"' + cmd(1) + '"';
 end
 

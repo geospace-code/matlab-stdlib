@@ -17,7 +17,7 @@ r = '';
 
 if stdlib.strempty(p)
   r = p;
-elseif startsWith(p, ["/", filesep])
+elseif startsWith(p, "/" | filesep)
   r = extractBefore(p, 2);
 elseif ispc()
   m = regexp(p, '^[A-Za-z]:([\\/])', 'tokens', 'once');
