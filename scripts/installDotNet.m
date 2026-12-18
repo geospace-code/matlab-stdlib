@@ -11,7 +11,7 @@ root = fileparts(fileparts(mfilename('fullpath')));
 addpath(root)
 
 if ispc()
-  cmd = "winget install Microsoft.DotNet.DesktopRuntime.11";
+  cmd = "winget install --id=Microsoft.DotNet.DesktopRuntime.11 --exact --architecture x64";
 else
 
 if ~strlength(installDir)
