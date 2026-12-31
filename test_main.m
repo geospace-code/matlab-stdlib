@@ -3,7 +3,7 @@
 function test_main(context, sel)
 arguments
   context = []
-  sel = (~HasTag('exe') & ~HasTag('java_exe')) | HasTag('native_exe')
+  sel = ~HasTag('exe') & ~HasTag('java_exe');
 end
 
 import matlab.unittest.TestRunner

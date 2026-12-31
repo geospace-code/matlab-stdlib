@@ -16,7 +16,7 @@ lang_in = {"cpp", "fortran"}
 end
 
 
-methods (Test, TestTags={'native_exe'})
+methods (Test, TestTags={'exe'})
 % Common tests that apply to all implementations
 
 function test_subprocess_cwd(tc)
@@ -47,11 +47,6 @@ tc.verifyEqual(strlength(e), 0, ec)
 tc.assumeFalse(strcmp(m, mc) && tc.CI, "Some CI block cwd changes")
 tc.verifyNotEqual(m, mc, "expected different directory to have different contents")
 end
-
-end
-
-
-methods(Test, TestTags={'exe'})
 
 function test_subprocess_env_run(tc)
 

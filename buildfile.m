@@ -3,7 +3,7 @@ import matlab.unittest.selectors.HasTag
 
 plan = buildplan(localfunctions);
 
-sel = HasTag('native_exe') | (~HasTag("exe") & ~HasTag("java_exe") & ~HasTag("python"));
+sel = ~HasTag("exe") & ~HasTag("java_exe") & ~HasTag("python");
 if ispc()
   sel = sel & ~HasTag("unix");
 else
@@ -13,7 +13,7 @@ if ~NET.isNETSupported
   sel = sel & ~HasTag("dotnet");
 end
 if ~usejava('jvm')
-  sel = sel & ~HasTag("java");
+  sel = sel & ~HasTag('java') & ~HasTag('java_exe');
 end
 
 reportDir = fullfile(plan.RootFolder, 'reports');
