@@ -1,21 +1,29 @@
-%% IS_WRITABLE is path writable
+%% IS_WRITABLE is path writable by the current user
+%
+% This approximation may differ from the operating system's access check,
+% including when group permissions, ACLs, or mount options affect access.
 %
 %%% Inputs
 % * p: path to file or folder
+% * backend: native or legacy
 %%% Outputs
 % * y: true if file is writable
 
-function y = is_writable(p)
+function [y, backend] = is_writable(p, backend)
 arguments
   p string {mustBeFileOrFolder}
+  backend (1,1) string = nativeOrLegacyPerms()
 end
 
-if isMATLABReleaseOlderThan('R2025a')
-  a = file_attributes(p);
-  y = a.UserWrite || a.GroupWrite || a.OtherWrite;
-else
-  a = filePermissions(p);
-  y = reshape([a.Writable], size(p));
+switch backend
+  case 'legacy'
+    a = file_attributes(p);
+    y = a.UserWrite;
+  case 'native'
+    a = filePermissions(p);
+    y = reshape([a.Writable], size(p));
+  otherwise
+    error('Unknown backend %s', backend)
 end
 
 end

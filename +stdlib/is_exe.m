@@ -16,7 +16,7 @@
 function [y, backend] = is_exe(file, backend)
 arguments
   file {mustBeFile,mustBeTextScalar}
-  backend (1,1) string = nativeOrLegacy()
+  backend (1,1) string = nativeOrLegacyPerms()
 end
 
 y = false;
@@ -44,17 +44,6 @@ switch backend
     end
   otherwise
     error('Unknown backend %s', backend)
-end
-
-end
-
-
-function b = nativeOrLegacy()
-
-if isMATLABReleaseOlderThan('R2025a')
-  b = 'legacy';
-else
-  b = 'native';
 end
 
 end
