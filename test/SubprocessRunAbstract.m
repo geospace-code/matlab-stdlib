@@ -15,6 +15,14 @@ lang_out = {"c", "fortran"}
 lang_in = {"cpp", "fortran"}
 end
 
+methods (TestClassSetup)
+function check_if_java(tc)
+if isequal(tc.runFcn, @stdlib.subprocess_run_java)
+  tc.assumeTrue(stdlib.has_java())
+end
+end
+end
+
 
 methods (Test, TestTags={'exe'})
 % Common tests that apply to all implementations
