@@ -1,4 +1,4 @@
-% IS_EXECUTABLE_BINARY Check if a file is an executable binary by examining magic numbers
+%% IS_EXECUTABLE_BINARY Check if a file is an executable binary by examining magic bytes
 %
 % NOTE: on Unix-like operating systems, often times what users run thinking
 % it's a 'program' is actually a shell script invoking a binary with
@@ -9,11 +9,16 @@
 % Inputs:
 % * filename: path to file
 % Outputs:
-% * y: true if the file is an executable binary, false otherwise
+% * y: logical
 %
 % This function checks the magic number of the file to determine if it is
-% an executable binary. It supports Windows (PE), macOS (Mach-O), and Linux
-% (ELF) formats.
+% an executable binary for the current host.
+% It supports Windows (PE), macOS (Mach-O), and Linux (ELF) formats.
+%
+% This heuristic has a number of limitations, including:
+% * Linux: PIE libraries can also start with ELF magic bytes
+% * macOS: Java class files also can start with CAFEBABE
+% * doesn't check for truncated files
 
 function y = is_executable_binary(filename)
 arguments

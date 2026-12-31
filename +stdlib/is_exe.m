@@ -1,49 +1,26 @@
 %% IS_EXE is file executable
 % does not check if the file is actually a binary executable
 % On Windows, readability is used as an approximation of execute permission.
-% On Unix, checks only the UserExecute property.
-% This approximation may differ from the operating system's access check,
-% including when group permissions, ACLs, or mount options affect access.
+% On Unix, uses Python's POSIX access check when enabled, or Java's
+% executable-access check when available. Otherwise, checks only the
+% UserExecute property. The backends may differ in credential semantics,
+% group permissions, ACLs, or mount options.
 % A true result does not guarantee that the operating system can run the file.
 %
 %%% inputs
 % * file: path to check
-% * backend: native or legacy
+% * backend: python or java (Unix only), native, or legacy
 %%% Outputs
 % * y: true if the file passes the platform-specific check described above
-% * backend: backend used
+% * b: backend used
+% An unavailable explicit external backend returns missing.
 
-function [y, backend] = is_exe(file, backend)
+function [y, b] = is_exe(file, backend)
 arguments
   file {mustBeFile,mustBeTextScalar}
-  backend (1,1) string = nativeOrLegacyPerms()
+  backend (1,:) string = string.empty
 end
 
-y = false;
-
-switch backend
-  case 'legacy'
-    a = file_attributes(file);
-    if ispc()
-      y = a.UserRead;
-    else
-      y = a.UserExecute;
-    end
-  case 'native'
-    a = filePermissions(file);
-    while a.Type == matlab.io.FileSystemEntryType.SymbolicLink
-      [~, target] = isSymbolicLink(a.AbsolutePath);
-      a = filePermissions(target);
-    end
-    if a.Type == matlab.io.FileSystemEntryType.File
-      if ispc()
-        y = a.Readable;
-      else
-        y = a.UserExecute;
-      end
-    end
-  otherwise
-    error('Unknown backend %s', backend)
-end
+[y, b] = getUsingBackend(backend, mfilename, file);
 
 end

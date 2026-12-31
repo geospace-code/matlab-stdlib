@@ -14,6 +14,8 @@ peb = {{matlab_path(), ispc()}; ...
 {tempname(), false}
 }
 backend = {'legacy', 'native'}
+external_backend = {'python', 'java'}
+path_type = {@char, @string}
 end
 
 
@@ -50,10 +52,51 @@ fclose(fid);
 tc.verifyTrue(stdlib.is_exe('readable.txt', 'native'))
 end
 
+
+function test_external_executable(tc, external_backend, path_type)
+tc.assumeTrue(external_available(external_backend))
+[actual, backend_used] = stdlib.is_exe(path_type(matlab_path()), external_backend);
+tc.verifyTrue(actual)
+tc.verifyClass(actual, 'logical')
+tc.verifyEqual(backend_used, string(external_backend))
+end
+
+function test_external_missing_file(tc, external_backend)
+tc.verifyError(@() stdlib.is_exe('not-exist', external_backend), ...
+  'MATLAB:validators:mustBeFile')
+end
+
 end
 
 
 methods(Test, TestTags={'R2025a'})
+
+function test_external_nonexecutable(tc, external_backend, path_type)
+tc.assumeTrue(external_available(external_backend))
+tc.assumeFalse(isMATLABReleaseOlderThan('R2025a'))
+tc.assumeFalse(ispc(), "no executable permissions on Windows in general")
+filename = 'no_execute';
+fid = fopen(filename, 'w');
+tc.assertGreaterThan(fid, 0)
+fclose(fid);
+
+perms = filePermissions(filename);
+setPermissions(perms, "UserExecute", false)
+setPermissions(perms, "GroupExecute", false)
+setPermissions(perms, "OtherExecute", false)
+
+tc.verifyFalse(stdlib.is_exe(path_type(filename), external_backend))
+tc.verifyEmpty(stdlib.which(filename))
+end
+
+function test_external_symlink(tc, external_backend)
+tc.assumeFalse(isMATLABReleaseOlderThan('R2025a'))
+tc.assumeTrue(external_available(external_backend))
+lname = 'executable-link.exe';
+createSymbolicLink(lname, matlab_path())
+tc.verifyTrue(stdlib.is_exe(lname, external_backend))
+tc.verifyNotEmpty(stdlib.which(lname))
+end
 
 function test_unix_user_execute_only(tc, backend)
 tc.assumeFalse(ispc() || isMATLABReleaseOlderThan('R2025a'))
@@ -65,6 +108,8 @@ fclose(fid);
 
 perms = filePermissions(filename);
 setPermissions(perms, "UserExecute", false)
+setPermissions(perms, "GroupExecute", false)
+setPermissions(perms, "OtherExecute", false)
 tc.assumeFalse(perms.UserExecute, "Filesystem did not clear execute bits")
 tc.verifyFalse(stdlib.is_exe(filename, backend))
 tc.verifyEmpty(stdlib.which(filename))
@@ -79,6 +124,12 @@ end
 end
 
 %% Helper functions
+
+function y = external_available(backend)
+f = str2func("stdlib.has_" + string(backend));
+y = f();
+end
+
 
 function f = matlab_path()
 f = fullfile(matlabroot, 'bin/matlab');

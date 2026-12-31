@@ -13,6 +13,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.DosFileAttributes;
+import java.nio.file.Files;
 import java.nio.file.LinkOption;
 
 
@@ -81,6 +82,8 @@ public class Filesystem {
 
             System.out.print(prompt);
         }
+
+        scanner.close();
     }
 
     public static String absolute(String path) {
@@ -96,7 +99,7 @@ public class Filesystem {
         Path t = Paths.get(target);
         Path l = Paths.get(link);
         try {
-            java.nio.file.Files.createSymbolicLink(l, t);
+            Files.createSymbolicLink(l, t);
             return true;
         } catch (java.io.IOException e) {
             System.err.println(e);
@@ -125,8 +128,8 @@ public class Filesystem {
     }
 
     public static boolean is_exe(String path) {
-        File f = new File(path);
-        return f.canExecute();
+        Path f = Paths.get(path);
+        return !Files.isDirectory(f) && Files.isExecutable(f);
     }
 
     public static boolean is_readable(String path) {
@@ -139,7 +142,7 @@ public class Filesystem {
 
     public static boolean is_symlink(String path) {
         Path p = Paths.get(path);
-        return java.nio.file.Files.isSymbolicLink(p);
+        return Files.isSymbolicLink(p);
     }
 
     public static boolean is_reparse_point(String path) {
@@ -152,7 +155,7 @@ public class Filesystem {
 
         Path p = Paths.get(path);
         try {
-            BasicFileAttributes attrs = java.nio.file.Files.readAttributes(p, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+            BasicFileAttributes attrs = Files.readAttributes(p, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
             if (DosFileAttributes.class.isInstance(attrs)) {
                 java.lang.reflect.Method m = attrs.getClass().getDeclaredMethod("isReparsePoint");
                 m.setAccessible(true);

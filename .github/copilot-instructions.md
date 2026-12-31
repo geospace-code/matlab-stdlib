@@ -16,6 +16,7 @@ Other internal namespaces that are not external language interfaces:
 
 * stdlib.shell under +stdlib/+shell/ uses system() calls to the system shell as a last-resort fallback. The speed of these calls is generally much slower than the other language interfaces.
 * stdlib.native under +stdlib/+native/ uses plain MATLAB code to implement functions - typically for newer MATLAB versions that have the necessary built-in functionality.
+* stdlib.legacy under +stdlib/+legacy/ uses older MATLAB functions like fileattrib() to implement functionality for compatibility with older MATLAB releases.
 
 These stdlib.has_*() functions are intended to run very quickly, caching the result using MATLAB "persistent" variables as needed to make them efficient to call multiple times.
 

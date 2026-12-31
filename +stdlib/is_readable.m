@@ -17,8 +17,8 @@ end
 
 switch backend
   case 'legacy'
-    a = file_attributes(p);
-    y = a.UserRead;
+    [s, a] = fileattrib(p);
+    y = s == 1 && a.UserRead;
   case 'native'
     a = filePermissions(p);
     y = reshape([a.Readable], size(p));

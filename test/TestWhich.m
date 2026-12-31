@@ -172,6 +172,8 @@ fclose(fid);
 
 p = filePermissions(nonexe);
 setPermissions(p, "UserExecute", false)
+setPermissions(p, "GroupExecute", false)
+setPermissions(p, "OtherExecute", false)
 nonexeLink = fullfile(binDir, 'linked-non-executable');
 createSymbolicLink(nonexeLink, nonexe)
 

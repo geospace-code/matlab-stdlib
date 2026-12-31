@@ -16,7 +16,7 @@ namespace = "stdlib"
 end
 
 properties
-backends string = ["native", "shell"]
+backends string = ["native", "legacy", "shell"]
 func
 backend
 end
@@ -77,7 +77,12 @@ for m = backendReq
       end
 
     case 'native'
-      if isempty(filterBackend("native", functionName))
+      if isempty(filterBackend('native', functionName))
+        continue
+      end
+
+    case 'legacy'
+      if isempty(filterBackend('legacy', functionName))
         continue
       end
 
