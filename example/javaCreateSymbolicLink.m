@@ -1,7 +1,7 @@
 f = stdlib.absolute("Readme.md");
 link = "alsoread.md";
 
-perms = stdlib.get_permissions(f);
+perms = 'rw-';
 
 pp = java.nio.file.attribute.PosixFilePermissions.fromString(perms);
 

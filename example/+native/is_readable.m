@@ -3,11 +3,6 @@ arguments
   file (1,1) string
 end
 
-props = "Readable";
-if isunix
-  props = [props, "GroupRead", "OtherRead"];
-end
-
-y = getPermissions(filePermissions(file), props);
+y = getPermissions(filePermissions(file), "Readable");
 
 end
