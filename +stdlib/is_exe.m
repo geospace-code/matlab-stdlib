@@ -1,5 +1,7 @@
 %% IS_EXE is file executable
 % does not check if the file is actually a binary executable
+% On Windows, readability is used as an approximation of execute permission.
+% On Unix, checks whether any execute permission bit is set.
 %
 %%% inputs
 % * file: path to check
@@ -16,14 +18,14 @@ end
 
 y = false;
 
-if ispc() && ~has_windows_executable_suffix(file)
-  return
-end
-
 switch backend
   case 'legacy'
     a = file_attributes(file);
-    y = a.UserExecute || a.GroupExecute || a.OtherExecute;
+    if ispc()
+      y = a.UserRead;
+    else
+      y = a.UserExecute || a.GroupExecute || a.OtherExecute;
+    end
   case 'native'
     a = filePermissions(file);
     while a.Type == matlab.io.FileSystemEntryType.SymbolicLink

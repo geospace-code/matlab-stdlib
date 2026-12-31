@@ -6,6 +6,7 @@
 % * (all) fpath or Path contains relative paths
 %
 % find_all option finds all executables specified under PATH, instead of only the first
+% On Windows, executable candidates must have a suffix in PATHEXT.
 
 function exe = which(cmd, fpath, find_all)
 arguments
@@ -20,6 +21,9 @@ exe = string.empty;
 %% on Windows, append .exe if not suffix is given
 if ispc() && stdlib.strempty(stdlib.suffix(cmd))
   cmd = cmd + ".exe";
+end
+if ispc() && ~has_windows_executable_suffix(cmd)
+  return
 end
 %% full filename was given
 if isfile(cmd) && stdlib.is_exe(cmd)

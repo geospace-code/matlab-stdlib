@@ -37,6 +37,22 @@ b = stdlib.is_executable_binary(peb{1});
 tc.verifyEqual(b, peb{2}, peb{1})
 end
 
+function test_windows_readable_without_executable_suffix_native(tc)
+tc.assumeTrue(ispc() && ~isMATLABReleaseOlderThan('R2025a'))
+fid = fopen('readable.txt', 'w');
+tc.assertGreaterThan(fid, 0)
+fclose(fid);
+tc.verifyTrue(stdlib.is_exe('readable.txt', 'native'))
+end
+
+function test_windows_readable_without_executable_suffix_legacy(tc)
+tc.assumeTrue(ispc())
+fid = fopen('readable-legacy.txt', 'w');
+tc.assertGreaterThan(fid, 0)
+fclose(fid);
+tc.verifyTrue(stdlib.is_exe('readable-legacy.txt', 'legacy'))
+end
+
 end
 end
 

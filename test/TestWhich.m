@@ -65,6 +65,48 @@ paths(end+1) = fullfile(matlabroot, 'bin');
 tc.verifyNotEmpty(stdlib.which('matlab', paths), "Matlab not found by which()")
 end
 
+function test_which_windows_pathext(tc)
+tc.assumeTrue(ispc())
+tc.applyFixture(matlab.unittest.fixtures.EnvironmentVariableFixture('PATHEXT', '.exe;.cmd;;.CUSTOM'));
+mkdir('bin')
+binDir = fullfile(string(pwd()), "bin");
+fid = fopen(fullfile(binDir, 'candidate.EXE'), 'w');
+tc.assertGreaterThan(fid, 0)
+fclose(fid);
+fid = fopen(fullfile(binDir, 'candidate.ex'), 'w');
+tc.assertGreaterThan(fid, 0)
+fclose(fid);
+fid = fopen(fullfile(binDir, 'candidate.txt'), 'w');
+tc.assertGreaterThan(fid, 0)
+fclose(fid);
+fid = fopen(fullfile(binDir, 'candidate.custom'), 'w');
+tc.assertGreaterThan(fid, 0)
+fclose(fid);
+
+tc.verifyEqual(stdlib.which('candidate.EXE', binDir), fullfile(binDir, 'candidate.EXE'))
+tc.verifyEqual(stdlib.which('candidate.EXE', binDir, true), fullfile(binDir, 'candidate.EXE'))
+tc.verifyEqual(stdlib.which('candidate.custom', binDir), fullfile(binDir, 'candidate.custom'))
+tc.verifyEmpty(stdlib.which('candidate.ex', binDir))
+tc.verifyEmpty(stdlib.which('candidate.txt', binDir))
+tc.verifyEmpty(stdlib.which(fullfile(binDir, 'candidate.txt')))
+end
+
+function test_which_windows_default_pathext(tc)
+tc.assumeTrue(ispc())
+tc.applyFixture(matlab.unittest.fixtures.EnvironmentVariableFixture('PATHEXT', ''));
+mkdir('bin')
+binDir = fullfile(string(pwd()), "bin");
+fid = fopen(fullfile(binDir, 'default.EXE'), 'w');
+tc.assertGreaterThan(fid, 0)
+fclose(fid);
+fid = fopen(fullfile(binDir, 'default.txt'), 'w');
+tc.assertGreaterThan(fid, 0)
+fclose(fid);
+
+tc.verifyEqual(stdlib.which('default.EXE', binDir), fullfile(binDir, 'default.EXE'))
+tc.verifyEmpty(stdlib.which('default.txt', binDir))
+end
+
 
 function test_which_symlink(tc, backend)
 
