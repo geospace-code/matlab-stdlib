@@ -171,7 +171,7 @@ tc.assertGreaterThan(fid, 0)
 fclose(fid);
 
 p = filePermissions(nonexe);
-setPermissions(p, 'UserExecute', false)
+setPermissions(p, ["UserExecute", "GroupExecute", "OtherExecute"], [false, false, false])
 nonexeLink = fullfile(binDir, 'linked-non-executable');
 createSymbolicLink(nonexeLink, nonexe)
 

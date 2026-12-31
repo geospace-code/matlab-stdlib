@@ -7,6 +7,7 @@
 %
 % find_all option finds all executables specified under PATH, instead of only the first
 % On Windows, executable candidates must have a suffix in PATHEXT.
+% Executability is determined by stdlib.is_exe and is not a guarantee of launch.
 
 function exe = which(cmd, fpath, find_all)
 arguments

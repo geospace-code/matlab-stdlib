@@ -13,6 +13,8 @@ peb = {{matlab_path(), ispc()}; ...
 {'/bin/ls', ~ispc()}; ...
 {tempname(), false}
 };
+backend = {'legacy', 'native'};
+execute_class = {'UserExecute', 'GroupExecute', 'OtherExecute'};
 end
 
 
@@ -51,6 +53,29 @@ fid = fopen('readable-legacy.txt', 'w');
 tc.assertGreaterThan(fid, 0)
 fclose(fid);
 tc.verifyTrue(stdlib.is_exe('readable-legacy.txt', 'legacy'))
+end
+
+function test_unix_user_execute_only(tc, backend, execute_class)
+tc.assumeFalse(ispc() || isMATLABReleaseOlderThan('R2025a'))
+filename = tempname();
+fid = fopen(filename, 'w');
+tc.assertGreaterThan(fid, 0)
+fclose(fid);
+tc.addTeardown(@delete, filename)
+
+perms = filePermissions(filename);
+setPermissions(perms, ["UserExecute", "GroupExecute", "OtherExecute"], [false, false, false])
+tc.assumeFalse(perms.UserExecute || perms.GroupExecute || perms.OtherExecute, "Filesystem did not clear execute bits")
+tc.verifyFalse(stdlib.is_exe(filename, backend))
+tc.verifyEmpty(stdlib.which(filename))
+
+setPermissions(perms, execute_class, true)
+tc.assumeTrue(perms.(execute_class), "Filesystem did not set the requested execute bit")
+tc.assumeEqual(sum([perms.UserExecute, perms.GroupExecute, perms.OtherExecute]), 1, ...
+  "Filesystem did not set exactly one execute bit")
+expected = strcmp(execute_class, 'UserExecute');
+tc.verifyEqual(stdlib.is_exe(filename, backend), expected)
+tc.verifyEqual(~isempty(stdlib.which(filename)), expected)
 end
 
 end

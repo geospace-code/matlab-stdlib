@@ -1,13 +1,16 @@
 %% IS_EXE is file executable
 % does not check if the file is actually a binary executable
 % On Windows, readability is used as an approximation of execute permission.
-% On Unix, checks whether any execute permission bit is set.
+% On Unix, checks only the UserExecute property, not GroupExecute or OtherExecute.
+% This approximation may differ from the operating system's access check,
+% including when group permissions, ACLs, or mount options affect access.
+% A true result does not guarantee that the operating system can run the file.
 %
 %%% inputs
 % * file: path to check
 % * backend: native or legacy
 %%% Outputs
-% * y: true if path is a file and has executable permissions
+% * y: true if the file passes the platform-specific check described above
 % * backend: backend used
 
 function [y, backend] = is_exe(file, backend)
@@ -24,7 +27,7 @@ switch backend
     if ispc()
       y = a.UserRead;
     else
-      y = a.UserExecute || a.GroupExecute || a.OtherExecute;
+      y = a.UserExecute;
     end
   case 'native'
     a = filePermissions(file);
@@ -36,7 +39,7 @@ switch backend
       if ispc()
         y = a.Readable;
       else
-        y = a.UserExecute || a.GroupExecute || a.OtherExecute;
+        y = a.UserExecute;
       end
     end
   otherwise
