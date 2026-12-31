@@ -1,7 +1,7 @@
 %% IS_EXE is file executable
 % does not check if the file is actually a binary executable
 % On Windows, readability is used as an approximation of execute permission.
-% On Unix, checks only the UserExecute property, not GroupExecute or OtherExecute.
+% On Unix, checks only the UserExecute property.
 % This approximation may differ from the operating system's access check,
 % including when group permissions, ACLs, or mount options affect access.
 % A true result does not guarantee that the operating system can run the file.

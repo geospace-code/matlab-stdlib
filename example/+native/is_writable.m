@@ -3,11 +3,6 @@ arguments
   file (1,1) string
 end
 
-props = "Writable";
-if isunix
-  props = [props, "GroupWrite", "OtherWrite"];
-end
-
-y = getPermissions(filePermissions(file), props);
+y = getPermissions(filePermissions(file), "Writable");
 
 end

@@ -3,14 +3,8 @@ arguments
   file string
 end
 
-y = false;
-
-if ispc() && ~stdlib.native.has_windows_executable_suffix(file)
-  return
-end
-
 if isunix
-  props = ["UserExecute", "GroupExecute", "OtherExecute"];
+  props = "UserExecute";
 else
   props = "Readable";
 end
