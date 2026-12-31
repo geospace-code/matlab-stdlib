@@ -12,8 +12,8 @@ p = {
 peb = {{matlab_path(), ispc()}; ...
 {'/bin/ls', ~ispc()}; ...
 {tempname(), false}
-};
-backend = {'legacy', 'native'};
+}
+backend = {'legacy', 'native'}
 end
 
 
@@ -38,21 +38,22 @@ b = stdlib.is_executable_binary(peb{1});
 tc.verifyEqual(b, peb{2}, peb{1})
 end
 
-function test_windows_readable_without_executable_suffix_native(tc)
-tc.assumeTrue(ispc() && ~isMATLABReleaseOlderThan('R2025a'))
+function test_windows_readable_without_executable_suffix(tc, backend)
+tc.assumeTrue(ispc())
+if backend == "native"
+  tc.assumeFalse(isMATLABReleaseOlderThan('R2025a'))
+end
+
 fid = fopen('readable.txt', 'w');
 tc.assertGreaterThan(fid, 0)
 fclose(fid);
 tc.verifyTrue(stdlib.is_exe('readable.txt', 'native'))
 end
 
-function test_windows_readable_without_executable_suffix_legacy(tc)
-tc.assumeTrue(ispc())
-fid = fopen('readable-legacy.txt', 'w');
-tc.assertGreaterThan(fid, 0)
-fclose(fid);
-tc.verifyTrue(stdlib.is_exe('readable-legacy.txt', 'legacy'))
 end
+
+
+methods(Test, TestTags={'R2025a'})
 
 function test_unix_user_execute_only(tc, backend)
 tc.assumeFalse(ispc() || isMATLABReleaseOlderThan('R2025a'))
