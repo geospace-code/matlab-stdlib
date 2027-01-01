@@ -14,7 +14,7 @@
 
 function c = canonical(file, strict)
 arguments
-  file (1,1) string
+  file {mustBeTextScalar}
   strict (1,1) logical = false
 end
 
@@ -23,19 +23,18 @@ if strlength(file) == 0
 elseif ~stdlib.exists(file)
   if strict
     c = missing;
-    return
+  else
+    c = stdlib.normalize(string(file));
   end
-  c = stdlib.normalize(file);
-else
-
-if stdlib.matlabOlderThan('R2026b')
-  if stdlib.matlabOlderThan('R2025a')
-    [s, r] = fileattrib(file);
-    assert(s, 'stdlib:canonical', 'Error executing fileattrib(%s): %s', file, r);
+elseif stdlib.matlabOlderThan('R2025a')
+  [s, r] = fileattrib(file);
+  if s
     c = string(r.Name);
   else
-    c = filePermissions(file).AbsolutePath;
+    c = missing;
   end
+elseif stdlib.matlabOlderThan('R2026b')
+  c = filePermissions(file).AbsolutePath;
 else
   c = resolveFilePath(file, 'ResolveSymbolicLinks', true);
 end
