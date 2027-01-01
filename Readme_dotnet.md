@@ -51,7 +51,7 @@ Windows normally has .NET already available with Matlab, but it may be an old .N
 A current .NET Runtime can be installed using winget
 
 ```powershell
-winget search Microsoft.DotNet.Runtime
+winget search Microsoft.DotNet.DesktopRuntime
 ```
 
 Suppose version 11 is desired.
@@ -71,11 +71,31 @@ edit(fullfile(userpath, 'startup.m'))
 add the dotnet.exe directory to the `DOTNET_ROOT` environment variable, for example:
 
 ```matlab
-setenv('DOTNET_ROOT', 'C:/Program Files/dotnet/x64/')
+setenv('DOTNET_ROOT', fullfile(getenv('ProgramFiles'), 'dotnet', 'x64'))
 ```
 
 restart Matlab, then issue the one-time setup command
 
 ```matlab
 dotnetenv("core", Version=dotnetVersion)
+```
+
+## Linux .NET with MATLAB
+
+Use a package manager like `apt`, `dnf`, or
+[snap](https://learn.microsoft.com/en-us/dotnet/core/install/linux-snap-runtime)
+to install the .NET Runtime on Linux.
+
+```sh
+snap install dotnet-runtime-110
+```
+
+```matlab
+edit(fullfile(userpath, 'startup.m'))
+```
+
+add the dotnet.exe directory to the `DOTNET_ROOT` environment variable, for example:
+
+```matlab
+setenv('DOTNET_ROOT', '/snap/dotnet-runtime-110/current/usr/lib/dotnet/')
 ```
