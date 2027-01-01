@@ -46,15 +46,34 @@ we omitted these from the main library as they are simply a system() call to "pe
 
 ## Zstandard archive extraction
 
-Another first-to-market feature of this stdlib is Zstandard archive extraction support without building MEX code, leveraging external language backends or system shell calls.
+Another first-to-market feature of this stdlib is Zstandard archive extraction support without building MEX code, leveraging external language backends:
 
-The function `stdlib.zstandard_extract` can be used to extract `.zst` archives to a specified output directory. It automatically selects the appropriate backend or falls back to system shell calls if necessary.
+* [Python >= 3.14 if Python was built with Zstandard support](https://docs.python.org/3/library/compression.zstd.html)
+* [.NET >= 11](https://learn.microsoft.com/en-us/dotnet/api/system.io.compression.zstandarddecoder)
+* system shell calls
+
+The function `stdlib.zstandard_extract(archive, outputDir)` can be used to extract `.zst` archives to a specified output directory. It automatically selects the appropriate backend or falls back to system shell calls if necessary.
 
 If using the shell backend is necessary or desired, "zstd" program must be installed:
 
 * Windows: `winget install --id=Meta.Zstandard -e`
 * macOS: `brew install zstd`
 * Linux: `apt install zstd` or `dnf install zstd`
+
+## Troubleshooting
+
+OpenMP can interfere with MATLAB builtin functions in general, not just with this library.
+One can do from MATLAB `edit(fullfile(userpath, 'startup.m'))` to edit the startup file and configure OpenMP settings like:
+
+```matlab
+setenv('KMP_INIT_AT_FORK', 'FALSE')
+setenv('KMP_DUPLICATE_LIB_OK', 'TRUE')
+```
+
+This is what MATLAB Online does. These setenv() are used to avoid crashing Matlab with:
+
+* Windows: OMP: Error #15: Initializing libiomp5md.dll, but found libiomp5md.dll already initialized.
+* macOS: OMP: Error #15: Initializing libomp.dylib, but found libomp.dylib already initialized.
 
 ## Acknowledgments
 
