@@ -18,6 +18,6 @@ if stdlib.strempty(f)
   f = p;
 end
 
-f = stdlib.append(f, suffix);
+f = append(f, suffix);
 
 end

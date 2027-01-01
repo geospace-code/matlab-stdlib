@@ -23,7 +23,7 @@ cmd1 = sprintf('stat %s %%d:%%i "%s"', flag, path1);
 cmd2 = sprintf('stat %s %%d:%%i "%s"', flag, path2);
 
 % execute faster than two separate calls to system()
-cmd = stdlib.append(cmd1, stdlib.cmdsep(), cmd2);
+cmd = append(cmd1, stdlib.cmdsep(), cmd2);
 
 [s, m] = system(cmd);
 if s == 0

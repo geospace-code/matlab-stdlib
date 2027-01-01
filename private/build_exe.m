@@ -24,11 +24,9 @@ for i = 1:length(context.Task.Inputs)
     disp("Shell: " + shell)
   end
 
-
-
   cmd = join([comp, source_file, outFlag + exe]);
   if ~isempty(shell)
-    cmd = join([shell, stdlib.cmdsep(), cmd]);
+    cmd = join([shell, cmdsep(), cmd]);
   end
 
   disp(cmd)

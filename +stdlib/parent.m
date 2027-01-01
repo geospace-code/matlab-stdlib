@@ -21,7 +21,7 @@ if stdlib.strempty(p)
     p = string(p);
   end
 elseif ispc() && strcmp(p, stdlib.root_name(file))
-  p = stdlib.append(p, '/');
+  p = append(p, '/');
 end
 
 end

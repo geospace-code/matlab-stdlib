@@ -29,9 +29,9 @@ for i = i0:length(parts)
     if n == ""
       n = parts(i);
     elseif ismember(n, ["/", filesep])
-      n = stdlib.append(n, parts(i));
+      n = append(n, parts(i));
     else
-      n = stdlib.append(n, '/', parts(i));
+      n = append(n, '/', parts(i));
     end
   end
 end

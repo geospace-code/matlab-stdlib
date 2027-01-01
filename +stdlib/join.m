@@ -18,9 +18,9 @@ elseif ~stdlib.strempty(rdo)
 
   if ~stdlib.strempty(rnb)
     if endsWith(rnb, ["/", filesep])
-      p = stdlib.append(rnb, other);
+      p = append(rnb, other);
     else
-      p = stdlib.append(rnb, '/', other);
+      p = append(rnb, '/', other);
     end
   else
     p = other;
@@ -30,9 +30,9 @@ elseif ~stdlib.strempty(base)
 
   if ~stdlib.strempty(other)
     if endsWith(base, ["/", filesep])
-      p = stdlib.append(base, other);
+      p = append(base, other);
     else
-      p = stdlib.append(base, '/', other);
+      p = append(base, '/', other);
     end
   else
     p = base;

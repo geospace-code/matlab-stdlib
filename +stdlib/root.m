@@ -6,6 +6,6 @@ arguments
   p {mustBeTextScalar}
 end
 
-r = stdlib.append(stdlib.root_name(p), stdlib.root_dir(p));
+r = append(stdlib.root_name(p), stdlib.root_dir(p));
 
 end

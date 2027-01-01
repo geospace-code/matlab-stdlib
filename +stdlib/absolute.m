@@ -32,15 +32,15 @@ if stdlib.is_absolute(base)
 else
   c = pwd();
   if ~stdlib.strempty(base)
-    c = stdlib.append(c, '/', base);
+    c = append(c, '/', base);
   end
 end
 
 if ~stdlib.strempty(p)
   if endsWith(c, ["/", filesep])
-    c = stdlib.append(c, p);
+    c = append(c, p);
   else
-    c = stdlib.append(c, '/', p);
+    c = append(c, '/', p);
   end
 end
 

@@ -15,7 +15,7 @@ end
 switch backend
   case 'fileparts'
     [~, f, ext] = fileparts(p);
-    f = stdlib.append(f, ext);
+    f = append(f, ext);
 % the pattern backend is a little slower than regexp.
   case 'pattern'
     f = extractAfter(p, asManyOfPattern(wildcardPattern + ("/" | filesep)));

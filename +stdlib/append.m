@@ -4,6 +4,8 @@
 %
 % strcat() has the side effect of trimming whitespace, so we prefer
 % stdlib.append() for string concatenation in case a user path has trailing whitespace.
+%
+% DEPRECATED by R2019a append() builtin
 
 function s = append(txt, a)
 arguments
